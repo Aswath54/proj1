@@ -1,5 +1,5 @@
 const express = require("express");
-const { Pool } = require("pg");
+const sqlite3 = require("sqlite3").verbose();
 const bcrypt = require("bcryptjs");
 require("dotenv").config();
 
@@ -9,28 +9,50 @@ const app = express();
 app.use(express.json());
 app.use(express.static("."));
 
-// PostgreSQL connection pool configuration
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || "postgresql://postgres:postgres@localhost:5432/bread_db"
+// Initialize SQLite database connection
+const db = new sqlite3.Database("./database.sqlite", (err) => {
+  if (err) {
+    console.error("Failed to connect to SQLite database:", err.message);
+  } else {
+    console.log("SQLite: Connected to database.sqlite.");
+  }
 });
+
+// Promise-based wrappers for SQLite operations to enable async/await
+const dbRun = (query, params = []) => {
+  return new Promise((resolve, reject) => {
+    db.run(query, params, function (err) {
+      if (err) reject(err);
+      else resolve(this);
+    });
+  });
+};
+
+const dbGet = (query, params = []) => {
+  return new Promise((resolve, reject) => {
+    db.get(query, params, (err, row) => {
+      if (err) reject(err);
+      else resolve(row);
+    });
+  });
+};
 
 // Automatically initialize the database table on startup
 const initializeDatabase = async () => {
   const createTableQuery = `
     CREATE TABLE IF NOT EXISTS users (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(100) NOT NULL,
-      email VARCHAR(100) UNIQUE NOT NULL,
-      password VARCHAR(255) NOT NULL,
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `;
   try {
-    await pool.query(createTableQuery);
-    console.log("PostgreSQL: users table is ready.");
+    await dbRun(createTableQuery);
+    console.log("SQLite: users table is ready.");
   } catch (err) {
-    console.error("PostgreSQL connection / table initialization failed:", err.message);
-    console.log("Please ensure PostgreSQL is running and your DATABASE_URL in .env is correct.");
+    console.error("SQLite initialization failed:", err.message);
   }
 };
 
@@ -55,8 +77,8 @@ app.post("/api/signup", async (req, res) => {
 
   try {
     // Check if user already exists
-    const userCheck = await pool.query("SELECT id FROM users WHERE email = $1", [normalizedEmail]);
-    if (userCheck.rows.length > 0) {
+    const existingUser = await dbGet("SELECT id FROM users WHERE email = ?", [normalizedEmail]);
+    if (existingUser) {
       return res.status(400).json({ success: false, error: "An account with this email already exists." });
     }
 
@@ -64,8 +86,8 @@ app.post("/api/signup", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Insert new user
-    await pool.query(
-      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3)",
+    await dbRun(
+      "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
       [name.trim(), normalizedEmail, hashedPassword]
     );
 
@@ -95,12 +117,10 @@ app.post("/api/login", async (req, res) => {
 
   try {
     // Retrieve user from DB
-    const userResult = await pool.query("SELECT name, email, password FROM users WHERE email = $1", [normalizedEmail]);
-    if (userResult.rows.length === 0) {
+    const user = await dbGet("SELECT name, email, password FROM users WHERE email = ?", [normalizedEmail]);
+    if (!user) {
       return res.status(400).json({ success: false, error: "This email has not signed up yet. Please sign up first." });
     }
-
-    const user = userResult.rows[0];
 
     // Compare passwords
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
@@ -134,12 +154,10 @@ app.post("/api/google-login", async (req, res) => {
 
   try {
     // Retrieve user from DB to verify registration
-    const userResult = await pool.query("SELECT name, email FROM users WHERE email = $1", [normalizedEmail]);
-    if (userResult.rows.length === 0) {
+    const user = await dbGet("SELECT name, email FROM users WHERE email = ?", [normalizedEmail]);
+    if (!user) {
       return res.status(400).json({ success: false, error: "This Google account has not signed up yet. Please sign up first." });
     }
-
-    const user = userResult.rows[0];
 
     // Return successfully authenticated user info
     const sessionUser = {
