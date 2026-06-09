@@ -1,12 +1,12 @@
 :root {
-      5     --bg-dark-1: #0b0c10;      /* Deepest background */
-      6     --bg-dark-2: #12141c;      /* Cards, navbar, secondary sections */
-      7     --bg-dark-3: #1f2230;      /* Boarders, inputs, subtle highlights */
-      8     --primary-red: #ff3344;    /* Main branding color - energetic Cyber Red */
-      9     --primary-red-hover: #e02232;
-     10     --primary-red-alpha: rgba(255, 51, 68, 0.15);
-     11     --primary-red-glow: rgba(255, 51, 68, 0.4);
-     12     --accent-blue: #00f2fe;     /* Modern tech cyan accent */
+    --bg-dark-1: #0b0c10;      /* Deepest background */
+    --bg-dark-2: #12141c;      /* Cards, navbar, secondary sections */
+    --bg-dark-3: #1f2230;      /* Boarders, inputs, subtle highlights */
+    --primary-gold: #ffb000;    /* Main branding color - Golden BREAD */
+    --primary-gold-hover: #e09900;
+    --primary-gold-alpha: rgba(255, 176, 0, 0.15);
+    --primary-gold-glow: rgba(255, 176, 0, 0.4);
+    --accent-blue: #00f2fe;     /* Modern tech cyan accent */
      13     --text-white: #f5f7fa;
      14     --text-muted: #9fa6b2;
      15     --border-color: #2b2e3e;
@@ -59,7 +59,7 @@
      62 }
      63
      64 .section-pretitle {
-     65     color: var(--primary-red);
+     65     color: var(--primary-gold);
      66     font-family: var(--font-heading);
      67     font-size: 14px;
      68     letter-spacing: 2px;
@@ -80,10 +80,10 @@
      83 .section-underline {
      84     width: 60px;
      85     height: 4px;
-     86     background-color: var(--primary-red);
+     86     background-color: var(--primary-gold);
      87     margin: 12px auto 0 auto;
      88     border-radius: 2px;
-     89     box-shadow: 0 0 8px var(--primary-red-glow);
+     89     box-shadow: 0 0 8px var(--primary-gold-glow);
      90 }
      91
      92 /* Buttons */
@@ -103,15 +103,15 @@
     106 }
     107
     108 .btn-primary {
-    109     background-color: var(--primary-red);
+    109     background-color: var(--primary-gold);
     110     color: var(--text-white);
-    111     box-shadow: 0 4px 15px var(--primary-red-alpha);
+    111     box-shadow: 0 4px 15px var(--primary-gold-alpha);
     112 }
     113
     114 .btn-primary:hover {
-    115     background-color: var(--primary-red-hover);
+    115     background-color: var(--primary-gold-hover);
     116     transform: translateY(-2px);
-    117     box-shadow: 0 6px 20px var(--primary-red-glow);
+    117     box-shadow: 0 6px 20px var(--primary-gold-glow);
     118 }
     119
     120 .btn-secondary {
@@ -158,8 +158,8 @@
     161 }
     162
     163 .logo-accent {
-    164     color: var(--primary-red);
-    165     text-shadow: 0 0 10px var(--primary-red-glow);
+    164     color: var(--primary-gold);
+    165     text-shadow: 0 0 10px var(--primary-gold-glow);
     166 }
     167
     168 .logo-text {
@@ -195,9 +195,9 @@
     198     left: 0;
     199     width: 0;
     200     height: 2px;
-    201     background-color: var(--primary-red);
+    201     background-color: var(--primary-gold);
     202     transition: width var(--transition-speed) ease;
-    203     box-shadow: 0 0 6px var(--primary-red-glow);
+    203     box-shadow: 0 0 6px var(--primary-gold-glow);
     204 }
     205
     206 .nav-link:hover::after,
@@ -280,9 +280,9 @@
     283 .badge {
     284     display: inline-block;
     285     padding: 6px 16px;
-    286     background-color: var(--primary-red-alpha);
-    287     border: 1px solid var(--primary-red);
-    288     color: var(--primary-red);
+    286     background-color: var(--primary-gold-alpha);
+    287     border: 1px solid var(--primary-gold);
+    288     color: var(--primary-gold);
     289     border-radius: 50px;
     290     font-family: var(--font-heading);
     291     font-size: 12px;
@@ -290,7 +290,7 @@
     293     letter-spacing: 2px;
     294     text-transform: uppercase;
     295     margin-bottom: 24px;
-    296     box-shadow: 0 0 15px var(--primary-red-alpha);
+    296     box-shadow: 0 0 15px var(--primary-gold-alpha);
     297     animation: pulse 2s infinite alternate;
     298 }
     299
@@ -304,8 +304,8 @@
     307 }
     308
     309 .highlight-red {
-    310     color: var(--primary-red);
-    311     text-shadow: 0 0 20px var(--primary-red-glow);
+    310     color: var(--primary-gold);
+    311     text-shadow: 0 0 20px var(--primary-gold-glow);
     312 }
     313
     314 .hero-subtitle {
@@ -349,7 +349,7 @@
     352 .wheel {
     353     width: 4px;
     354     height: 8px;
-    355     background-color: var(--primary-red);
+    355     background-color: var(--primary-gold);
     356     border-radius: 2px;
     357     position: absolute;
     358     top: 6px;
@@ -385,8 +385,8 @@
     388     font-family: var(--font-heading);
     389     font-size: 40px;
     390     font-weight: 900;
-    391     color: var(--primary-red);
-    392     text-shadow: 0 0 10px var(--primary-red-glow);
+    391     color: var(--primary-gold);
+    392     text-shadow: 0 0 10px var(--primary-gold-glow);
     393 }
     394
     395 .stat-label {
@@ -437,15 +437,15 @@
     440     flex-shrink: 0;
     441     width: 50px;
     442     height: 50px;
-    443     background-color: var(--primary-red-alpha);
-    444     border: 1px solid var(--primary-red);
+    443     background-color: var(--primary-gold-alpha);
+    444     border: 1px solid var(--primary-gold);
     445     border-radius: 8px;
     446     display: flex;
     447     justify-content: center;
     448     align-items: center;
-    449     color: var(--primary-red);
+    449     color: var(--primary-gold);
     450     font-size: 20px;
-    451     box-shadow: 0 0 10px var(--primary-red-alpha);
+    451     box-shadow: 0 0 10px var(--primary-gold-alpha);
     452 }
     453
     454 .pillar-info h4 {
@@ -484,7 +484,7 @@
     487     background: conic-gradient(
     488         transparent,
     489         transparent,
-    490         var(--primary-red),
+    490         var(--primary-gold),
     491         transparent,
     492         transparent,
     493         var(--accent-blue),
@@ -509,9 +509,9 @@
     512
     513 .big-icon {
     514     font-size: 56px;
-    515     color: var(--primary-red);
+    515     color: var(--primary-gold);
     516     margin-bottom: 20px;
-    517     filter: drop-shadow(0 0 15px var(--primary-red-glow));
+    517     filter: drop-shadow(0 0 15px var(--primary-gold-glow));
     518 }
     519
     520 .big-number {
@@ -589,13 +589,13 @@
     592
     593 .achievement-card:hover {
     594     transform: translateY(-8px);
-    595     border-color: var(--primary-red);
+    595     border-color: var(--primary-gold);
     596     box-shadow: 0 10px 25px rgba(255, 51, 68, 0.1);
     597 }
     598
     599 .achievement-card.highlighted {
-    600     border: 2px solid var(--primary-red);
-    601     box-shadow: 0 5px 20px var(--primary-red-alpha);
+    600     border: 2px solid var(--primary-gold);
+    601     box-shadow: 0 5px 20px var(--primary-gold-alpha);
     602     background-image: linear-gradient(to bottom, var(--bg-dark-1), rgba(255, 51, 68, 0.02));
     603 }
     604
@@ -603,7 +603,7 @@
     606     position: absolute;
     607     top: -14px;
     608     left: 30px;
-    609     background-color: var(--primary-red);
+    609     background-color: var(--primary-gold);
     610     color: var(--text-white);
     611     padding: 4px 12px;
     612     font-family: var(--font-heading);
@@ -612,22 +612,22 @@
     615     text-transform: uppercase;
     616     letter-spacing: 1px;
     617     border-radius: 4px;
-    618     box-shadow: 0 4px 10px var(--primary-red-alpha);
+    618     box-shadow: 0 4px 10px var(--primary-gold-alpha);
     619 }
     620
     621 .achievement-icon {
     622     width: 60px;
     623     height: 60px;
-    624     background-color: var(--primary-red-alpha);
-    625     border: 1px solid var(--primary-red);
+    624     background-color: var(--primary-gold-alpha);
+    625     border: 1px solid var(--primary-gold);
     626     border-radius: 50%;
     627     display: flex;
     628     justify-content: center;
     629     align-items: center;
-    630     color: var(--primary-red);
+    630     color: var(--primary-gold);
     631     font-size: 24px;
     632     margin-bottom: 24px;
-    633     box-shadow: 0 0 12px var(--primary-red-alpha);
+    633     box-shadow: 0 0 12px var(--primary-gold-alpha);
     634 }
     635
     636 .achievement-card h3 {
@@ -703,7 +703,7 @@
     706     font-family: var(--font-heading);
     707     font-size: 22px;
     708     margin-bottom: 24px;
-    709     color: var(--primary-red);
+    709     color: var(--primary-gold);
     710 }
     711
     712 .specs-list li {
@@ -761,7 +761,7 @@
     764 }
     765
     766 .feature-tag i {
-    767     color: var(--primary-red);
+    767     color: var(--primary-gold);
     768 }
     769
     770 /* --- COMMUNITY SECTION --- */
@@ -787,7 +787,7 @@
     790
     791 .community-card:hover {
     792     transform: translateY(-8px);
-    793     border-color: var(--primary-red);
+    793     border-color: var(--primary-gold);
     794 }
     795
     796 .card-icon {
@@ -957,7 +957,7 @@
     960     text-transform: uppercase;
     961     letter-spacing: 1px;
     962     margin-bottom: 20px;
-    963     color: var(--primary-red);
+    963     color: var(--primary-gold);
     964 }
     965
     966 .footer-links li {
@@ -995,8 +995,8 @@
     998
     999 .social-icons a:hover {
    1000     color: var(--text-white);
-   1001     background-color: var(--primary-red-alpha);
-   1002     border-color: var(--primary-red);
+   1001     background-color: var(--primary-gold-alpha);
+   1002     border-color: var(--primary-gold);
    1003     transform: translateY(-3px);
    1004 }
    1005
@@ -1013,10 +1013,10 @@
    1016 /* --- KEYFRAME ANIMATIONS --- */
    1017 @keyframes pulse {
    1018     0% {
-   1019         box-shadow: 0 0 5px var(--primary-red-alpha);
+   1019         box-shadow: 0 0 5px var(--primary-gold-alpha);
    1020     }
    1021     100% {
-   1022         box-shadow: 0 0 20px var(--primary-red-glow);
+   1022         box-shadow: 0 0 20px var(--primary-gold-glow);
    1023     }
    1024 }
    1025

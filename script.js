@@ -73,8 +73,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 4. Console greeting for visitors
     console.log(
-        "%c🤖 FRC Team 9470 | Ctrl-Alt-Defeat 🤖",
-        "color: #ff3344; font-family: sans-serif; font-size: 20px; font-weight: bold; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);"
+        "%c🍞 FRC Team 5940 | BREAD Robotics 🍞",
+        "color: #ffb000; font-family: sans-serif; font-size: 20px; font-weight: bold; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);"
     );
-    console.log("Systems operational. Ready for action in 2026 REBUILT season!");
+    console.log("Systems operational. Great teams aren't born, they're Bread!");
 });
