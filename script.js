@@ -85,7 +85,10 @@ document.addEventListener("DOMContentLoaded", () => {
             updateAuthUI(JSON.parse(savedUser));
         } catch (e) {
             localStorage.removeItem('user');
+            updateAuthUI(null);
         }
+    } else {
+        updateAuthUI(null);
     }
 
     const logoutBtn = document.getElementById('logout-btn');
@@ -95,6 +98,116 @@ document.addEventListener("DOMContentLoaded", () => {
             updateAuthUI(null);
             window.location.reload();
         });
+    }
+
+    // 6. Custom Auth Portal Interactive Logic
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    const loginError = document.getElementById('login-error');
+    const signupError = document.getElementById('signup-error');
+
+    if (tabLogin && tabSignup && loginForm && signupForm) {
+        // Tab switching
+        tabLogin.addEventListener('click', () => {
+            tabLogin.classList.add('active');
+            tabSignup.classList.remove('active');
+            loginForm.style.display = 'flex';
+            signupForm.style.display = 'none';
+            if (loginError) loginError.style.display = 'none';
+        });
+
+        tabSignup.addEventListener('click', () => {
+            tabSignup.classList.add('active');
+            tabLogin.classList.remove('active');
+            signupForm.style.display = 'flex';
+            loginForm.style.display = 'none';
+            if (signupError) signupError.style.display = 'none';
+        });
+
+        // Sign Up Form Submission
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+
+            if (!name || !email || !password) {
+                showError(signupError, 'All fields are required.');
+                return;
+            }
+
+            let users = [];
+            try {
+                users = JSON.parse(localStorage.getItem('bread_users')) || [];
+            } catch (err) {
+                users = [];
+            }
+
+            if (users.some(u => u.email === email)) {
+                showError(signupError, 'An account with this email already exists.');
+                return;
+            }
+
+            const newUser = { name, email, password };
+            users.push(newUser);
+            localStorage.setItem('bread_users', JSON.stringify(users));
+
+            // Log user in automatically after sign up
+            const sessionUser = {
+                name: name,
+                picture: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`,
+                email: email
+            };
+            localStorage.setItem('user', JSON.stringify(sessionUser));
+            updateAuthUI(sessionUser);
+
+            signupForm.reset();
+        });
+
+        // Sign In Form Submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) {
+                showError(loginError, 'All fields are required.');
+                return;
+            }
+
+            let users = [];
+            try {
+                users = JSON.parse(localStorage.getItem('bread_users')) || [];
+            } catch (err) {
+                users = [];
+            }
+
+            const matchedUser = users.find(u => u.email === email && u.password === password);
+            if (!matchedUser) {
+                showError(loginError, 'Invalid email or password.');
+                return;
+            }
+
+            // Log user in
+            const sessionUser = {
+                name: matchedUser.name,
+                picture: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`,
+                email: email
+            };
+            localStorage.setItem('user', JSON.stringify(sessionUser));
+            updateAuthUI(sessionUser);
+
+            loginForm.reset();
+        });
+    }
+
+    function showError(element, message) {
+        if (element) {
+            element.textContent = message;
+            element.style.display = 'block';
+        }
     }
 });
 
@@ -125,18 +238,21 @@ function decodeJwt(token) {
 }
 
 function updateAuthUI(user) {
-    const loginBtn = document.getElementById('g_id_signin');
+    const authPortal = document.getElementById('auth-portal');
+    const mainContent = document.getElementById('main-content');
     const userProfile = document.getElementById('user-profile');
     const userAvatar = document.getElementById('user-avatar');
     const userName = document.getElementById('user-name');
 
     if (user) {
-        if (loginBtn) loginBtn.style.display = 'none';
+        if (authPortal) authPortal.style.display = 'none';
+        if (mainContent) mainContent.style.display = 'block';
         if (userProfile) userProfile.style.display = 'flex';
         if (userAvatar) userAvatar.src = user.picture;
         if (userName) userName.textContent = user.name;
     } else {
-        if (loginBtn) loginBtn.style.display = 'block';
+        if (authPortal) authPortal.style.display = 'flex';
+        if (mainContent) mainContent.style.display = 'none';
         if (userProfile) userProfile.style.display = 'none';
     }
 }
