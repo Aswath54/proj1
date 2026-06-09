@@ -127,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         // Sign Up Form Submission
-        signupForm.addEventListener('submit', (e) => {
+        signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('signup-name').value.trim();
             const email = document.getElementById('signup-email').value.trim().toLowerCase();
@@ -145,36 +145,31 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            let users = [];
             try {
-                users = JSON.parse(localStorage.getItem('bread_users')) || [];
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    showError(signupError, data.error || 'Registration failed.');
+                    return;
+                }
+
+                // Log user in automatically after sign up
+                localStorage.setItem('user', JSON.stringify(data.user));
+                updateAuthUI(data.user);
+                signupForm.reset();
             } catch (err) {
-                users = [];
+                console.error("Signup error:", err);
+                showError(signupError, 'Could not connect to the server. Please try again later.');
             }
-
-            if (users.some(u => u.email === email)) {
-                showError(signupError, 'An account with this email already exists.');
-                return;
-            }
-
-            const newUser = { name, email, password };
-            users.push(newUser);
-            localStorage.setItem('bread_users', JSON.stringify(users));
-
-            // Log user in automatically after sign up
-            const sessionUser = {
-                name: name,
-                picture: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`,
-                email: email
-            };
-            localStorage.setItem('user', JSON.stringify(sessionUser));
-            updateAuthUI(sessionUser);
-
-            signupForm.reset();
         });
 
         // Sign In Form Submission
-        loginForm.addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
@@ -184,35 +179,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            let users = [];
             try {
-                users = JSON.parse(localStorage.getItem('bread_users')) || [];
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    showError(loginError, data.error || 'Login failed.');
+                    return;
+                }
+
+                // Log user in
+                localStorage.setItem('user', JSON.stringify(data.user));
+                updateAuthUI(data.user);
+                loginForm.reset();
             } catch (err) {
-                users = [];
+                console.error("Login error:", err);
+                showError(loginError, 'Could not connect to the server. Please try again later.');
             }
-
-            const userExists = users.some(u => u.email === email);
-            if (!userExists) {
-                showError(loginError, 'This email has not signed up yet. Please sign up first.');
-                return;
-            }
-
-            const matchedUser = users.find(u => u.email === email && u.password === password);
-            if (!matchedUser) {
-                showError(loginError, 'Incorrect password. Please try again.');
-                return;
-            }
-
-            // Log user in
-            const sessionUser = {
-                name: matchedUser.name,
-                picture: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`,
-                email: email
-            };
-            localStorage.setItem('user', JSON.stringify(sessionUser));
-            updateAuthUI(sessionUser);
-
-            loginForm.reset();
         });
     }
 
@@ -225,35 +212,44 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // --- Google Identity Services Callbacks ---
-window.handleCredentialResponse = function(response) {
+window.handleCredentialResponse = async function(response) {
     try {
         const payload = decodeJwt(response.credential);
         const email = payload.email.trim().toLowerCase();
 
-        let users = [];
         try {
-            users = JSON.parse(localStorage.getItem('bread_users')) || [];
-        } catch (err) {
-            users = [];
-        }
+            const apiResponse = await fetch('/api/google-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const data = await apiResponse.json();
 
-        const matchedUser = users.find(u => u.email === email);
-        if (!matchedUser) {
+            if (!apiResponse.ok || !data.success) {
+                const loginError = document.getElementById('login-error');
+                if (loginError) {
+                    loginError.textContent = data.error || 'Google login verification failed.';
+                    loginError.style.display = 'block';
+                }
+                return;
+            }
+
+            // Successfully authenticated, use the profile returned or from Google
+            const user = {
+                name: data.user.name,
+                picture: payload.picture || data.user.picture, // prefer google's real profile picture if available
+                email: data.user.email
+            };
+            localStorage.setItem('user', JSON.stringify(user));
+            updateAuthUI(user);
+        } catch (err) {
+            console.error("Google API check error:", err);
             const loginError = document.getElementById('login-error');
             if (loginError) {
-                loginError.textContent = 'This Google account has not signed up yet. Please sign up first.';
+                loginError.textContent = 'Could not connect to server for verification.';
                 loginError.style.display = 'block';
             }
-            return;
         }
-
-        const user = {
-            name: payload.name,
-            picture: payload.picture,
-            email: payload.email
-        };
-        localStorage.setItem('user', JSON.stringify(user));
-        updateAuthUI(user);
     } catch (e) {
         console.error("Error decoding Google credential:", e);
     }
