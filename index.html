@@ -11,6 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <!-- Google Identity Services for login -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -32,6 +34,32 @@
                 <a href="#robot" class="nav-link">Robot</a>
                 <a href="#community" class="nav-link">Community</a>
                 <a href="#sponsors" class="nav-link">Sponsors</a>
+                
+                <!-- Google Login Button / User Profile -->
+                <div class="nav-auth-container">
+                    <div id="g_id_onload"
+                         data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+                         data-context="signin"
+                         data-ux_mode="popup"
+                         data-callback="handleCredentialResponse"
+                         data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin" id="g_id_signin" 
+                         data-type="standard" 
+                         data-shape="pill" 
+                         data-theme="filled_blue" 
+                         data-text="signin" 
+                         data-size="medium" 
+                         data-logo_alignment="left">
+                    </div>
+                    <div id="user-profile" class="user-profile" style="display: none;">
+                        <img id="user-avatar" class="user-avatar" src="" alt="Avatar">
+                        <span id="user-name"></span>
+                        <button id="logout-btn" class="logout-btn" title="Logout">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
             </nav>
         </div>
     </header>

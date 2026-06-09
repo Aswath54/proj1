@@ -77,4 +77,66 @@ document.addEventListener("DOMContentLoaded", () => {
         "color: #ffb000; font-family: sans-serif; font-size: 20px; font-weight: bold; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);"
     );
     console.log("Systems operational. Great teams aren't born, they're Bread!");
+
+    // 5. Google Auth State Initialization
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+        try {
+            updateAuthUI(JSON.parse(savedUser));
+        } catch (e) {
+            localStorage.removeItem('user');
+        }
+    }
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('user');
+            updateAuthUI(null);
+            window.location.reload();
+        });
+    }
 });
+
+// --- Google Identity Services Callbacks ---
+window.handleCredentialResponse = function(response) {
+    try {
+        const payload = decodeJwt(response.credential);
+        const user = {
+            name: payload.name,
+            picture: payload.picture,
+            email: payload.email
+        };
+        localStorage.setItem('user', JSON.stringify(user));
+        updateAuthUI(user);
+    } catch (e) {
+        console.error("Error decoding Google credential:", e);
+    }
+};
+
+function decodeJwt(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+
+    return JSON.parse(jsonPayload);
+}
+
+function updateAuthUI(user) {
+    const loginBtn = document.getElementById('g_id_signin');
+    const userProfile = document.getElementById('user-profile');
+    const userAvatar = document.getElementById('user-avatar');
+    const userName = document.getElementById('user-name');
+
+    if (user) {
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (userProfile) userProfile.style.display = 'flex';
+        if (userAvatar) userAvatar.src = user.picture;
+        if (userName) userName.textContent = user.name;
+    } else {
+        if (loginBtn) loginBtn.style.display = 'block';
+        if (userProfile) userProfile.style.display = 'none';
+    }
+}

@@ -169,6 +169,7 @@ margin-left: 6px;
 .nav-links {
 display: flex;
 gap: 32px;
+align-items: center;
 }
 
 .nav-link {
@@ -1159,6 +1160,58 @@ grid-template-columns: 1fr;
 }
 
 .gold, .silver, .bronze {
-grid-column: span 1;
+    grid-column: span 1;
 }
+}
+
+/* --- GOOGLE LOGIN STYLES --- */
+.nav-auth-container {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.user-profile {
+display: flex;
+align-items: center;
+gap: 10px;
+background-color: var(--bg-dark-3);
+padding: 6px 12px;
+border-radius: 50px;
+border: 1px solid var(--border-color);
+}
+
+.user-avatar {
+width: 28px;
+height: 28px;
+border-radius: 50%;
+object-fit: cover;
+border: 1px solid var(--primary-gold);
+}
+
+#user-name {
+font-size: 13px;
+font-weight: 600;
+color: var(--text-white);
+max-width: 100px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.logout-btn {
+background: transparent;
+border: none;
+color: var(--text-muted);
+cursor: pointer;
+font-size: 14px;
+padding: 2px;
+transition: color var(--transition-speed) ease;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.logout-btn:hover {
+color: var(--primary-gold);
 }
