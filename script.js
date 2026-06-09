@@ -138,6 +138,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            // Verify email format with standard email regex
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError(signupError, 'Please enter a valid email address.');
+                return;
+            }
+
             let users = [];
             try {
                 users = JSON.parse(localStorage.getItem('bread_users')) || [];
@@ -184,9 +191,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 users = [];
             }
 
+            const userExists = users.some(u => u.email === email);
+            if (!userExists) {
+                showError(loginError, 'This email has not signed up yet. Please sign up first.');
+                return;
+            }
+
             const matchedUser = users.find(u => u.email === email && u.password === password);
             if (!matchedUser) {
-                showError(loginError, 'Invalid email or password.');
+                showError(loginError, 'Incorrect password. Please try again.');
                 return;
             }
 
@@ -215,6 +228,25 @@ document.addEventListener("DOMContentLoaded", () => {
 window.handleCredentialResponse = function(response) {
     try {
         const payload = decodeJwt(response.credential);
+        const email = payload.email.trim().toLowerCase();
+
+        let users = [];
+        try {
+            users = JSON.parse(localStorage.getItem('bread_users')) || [];
+        } catch (err) {
+            users = [];
+        }
+
+        const matchedUser = users.find(u => u.email === email);
+        if (!matchedUser) {
+            const loginError = document.getElementById('login-error');
+            if (loginError) {
+                loginError.textContent = 'This Google account has not signed up yet. Please sign up first.';
+                loginError.style.display = 'block';
+            }
+            return;
+        }
+
         const user = {
             name: payload.name,
             picture: payload.picture,
