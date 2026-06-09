@@ -1,5 +1,6 @@
 const express = require("express");
-const sqlite3 = require("sqlite3").verbose();
+const fs = require("fs").promises;
+const path = require("path");
 const bcrypt = require("bcryptjs");
 require("dotenv").config();
 
@@ -9,54 +10,41 @@ const app = express();
 app.use(express.json());
 app.use(express.static("."));
 
-// Initialize SQLite database connection
-const db = new sqlite3.Database("./database.sqlite", (err) => {
-  if (err) {
-    console.error("Failed to connect to SQLite database:", err.message);
-  } else {
-    console.log("SQLite: Connected to database.sqlite.");
-  }
-});
+// Path to our pure JavaScript JSON database file
+const USERS_FILE = path.join(__dirname, "users.json");
 
-// Promise-based wrappers for SQLite operations to enable async/await
-const dbRun = (query, params = []) => {
-  return new Promise((resolve, reject) => {
-    db.run(query, params, function (err) {
-      if (err) reject(err);
-      else resolve(this);
-    });
-  });
-};
+// Memory cache of users
+let users = [];
 
-const dbGet = (query, params = []) => {
-  return new Promise((resolve, reject) => {
-    db.get(query, params, (err, row) => {
-      if (err) reject(err);
-      else resolve(row);
-    });
-  });
-};
-
-// Automatically initialize the database table on startup
-const initializeDatabase = async () => {
-  const createTableQuery = `
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT UNIQUE NOT NULL,
-      password TEXT NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-  `;
+// Helper to load users from users.json on startup
+const loadDatabase = async () => {
   try {
-    await dbRun(createTableQuery);
-    console.log("SQLite: users table is ready.");
+    const data = await fs.readFile(USERS_FILE, "utf8");
+    users = JSON.parse(data);
+    console.log(`JSON Database: Loaded ${users.length} users successfully.`);
   } catch (err) {
-    console.error("SQLite initialization failed:", err.message);
+    if (err.code === "ENOENT") {
+      // If the file doesn't exist, create it with an empty array
+      users = [];
+      await saveDatabase();
+      console.log("JSON Database: Created new users.json database file.");
+    } else {
+      console.error("JSON Database: Failed to read users.json file:", err.message);
+    }
   }
 };
 
-initializeDatabase();
+// Helper to save users to users.json
+const saveDatabase = async () => {
+  try {
+    await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2), "utf8");
+  } catch (err) {
+    console.error("JSON Database: Failed to write users.json file:", err.message);
+  }
+};
+
+// Initialize database
+loadDatabase();
 
 // --- API Endpoints ---
 
@@ -76,8 +64,11 @@ app.post("/api/signup", async (req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   try {
+    // Reload database to catch any concurrent changes from other processes
+    await loadDatabase();
+
     // Check if user already exists
-    const existingUser = await dbGet("SELECT id FROM users WHERE email = ?", [normalizedEmail]);
+    const existingUser = users.find(u => u.email === normalizedEmail);
     if (existingUser) {
       return res.status(400).json({ success: false, error: "An account with this email already exists." });
     }
@@ -85,11 +76,13 @@ app.post("/api/signup", async (req, res) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Insert new user
-    await dbRun(
-      "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-      [name.trim(), normalizedEmail, hashedPassword]
-    );
+    // Save new user
+    users.push({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: hashedPassword
+    });
+    await saveDatabase();
 
     // Prepare session user info
     const sessionUser = {
@@ -116,8 +109,10 @@ app.post("/api/login", async (req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   try {
-    // Retrieve user from DB
-    const user = await dbGet("SELECT name, email, password FROM users WHERE email = ?", [normalizedEmail]);
+    await loadDatabase();
+
+    // Retrieve user from database memory cache
+    const user = users.find(u => u.email === normalizedEmail);
     if (!user) {
       return res.status(400).json({ success: false, error: "This email has not signed up yet. Please sign up first." });
     }
@@ -153,8 +148,10 @@ app.post("/api/google-login", async (req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   try {
+    await loadDatabase();
+
     // Retrieve user from DB to verify registration
-    const user = await dbGet("SELECT name, email FROM users WHERE email = ?", [normalizedEmail]);
+    const user = users.find(u => u.email === normalizedEmail);
     if (!user) {
       return res.status(400).json({ success: false, error: "This Google account has not signed up yet. Please sign up first." });
     }
